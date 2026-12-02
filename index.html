@@ -2,21 +2,85 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Living fishtank</title>
+    <meta
+      name="description"
+      content="Draw a fish facing right, drop it in the aquarium, and watch it swim. A living fishtank for Advent of AI Slop, day 1."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Living fishtank" />
+    <meta
+      property="og:description"
+      content="Draw a fish facing right, drop it in the aquarium, and watch it swim. A living fishtank for Advent of AI Slop, day 1."
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.png" type="image/png" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
     <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
+    <main id="app">
+      <div class="scene">
+        <canvas id="tank" width="1200" height="630" aria-label="Living fishtank"></canvas>
+        <div class="glass" aria-hidden="true"></div>
+        <header class="hud">
+          <h1>Living fishtank</h1>
+          <p id="fish-count" data-count="0">0 fish</p>
+        </header>
+        <p id="empty-hint" class="empty-hint" hidden>The tank is empty. Draw a fish to begin.</p>
+        <div class="toolbar">
+          <button type="button" id="draw-btn" class="btn primary">Draw a fish</button>
+          <button type="button" id="clear-tank-btn" class="btn">Clear tank</button>
+        </div>
+      </div>
+
+      <div id="draw-modal" class="modal" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="draw-title">
+          <div class="sheet-head">
+            <div>
+              <h2 id="draw-title">Draw a fish</h2>
+              <p class="hint">Draw it facing right, then add it to the tank.</p>
+            </div>
+            <button type="button" id="draw-cancel" class="btn">Cancel</button>
+          </div>
+          <div class="stage-wrap">
+            <div class="stage">
+              <p class="facing-hint" id="facing-hint" aria-hidden="true">→</p>
+              <canvas id="draw-canvas" width="800" height="520" aria-label="Fish drawing canvas"></canvas>
+            </div>
+          </div>
+          <div class="draw-tools">
+            <div class="swatches" id="swatches" role="listbox" aria-label="Brush colour"></div>
+            <label class="size-label">
+              Size
+              <input id="brush-size" type="range" min="3" max="36" value="12" />
+            </label>
+            <div class="tool-row">
+              <button type="button" id="brush-btn" class="btn tool active">Brush</button>
+              <button type="button" id="eraser-btn" class="btn tool">Eraser</button>
+              <button type="button" id="undo-btn" class="btn tool">Undo</button>
+              <button type="button" id="clear-drawing-btn" class="btn tool">Clear</button>
+            </div>
+            <div class="add-row">
+              <input
+                id="fish-name"
+                type="text"
+                maxlength="24"
+                autocomplete="off"
+                placeholder="Name (optional)"
+                aria-label="Fish name, optional"
+              />
+              <button type="button" id="add-to-tank-btn" class="btn primary">Add to tank</button>
+            </div>
+            <p id="draw-error" class="draw-error" hidden></p>
+          </div>
+        </div>
+      </div>
+    </main>
   </body>
 </html>
