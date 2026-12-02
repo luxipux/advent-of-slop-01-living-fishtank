@@ -1,4 +1,4 @@
-import { canvasToImage } from './crop';
+import { canvasToImage, cropToOpaque } from './crop';
 
 export type DefaultKind = 0 | 1 | 2;
 
@@ -159,19 +159,20 @@ function paintFish(ctx: CanvasRenderingContext2D, w: number, h: number, kind: De
 export async function makeDefaultFish(
   kind: DefaultKind,
   name: string,
-): Promise<{ name: string; image: HTMLImageElement; src: string }> {
+  size: number,
+): Promise<{ name: string; image: HTMLImageElement; src: string; size: number }> {
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 200;
   const ctx = canvas.getContext('2d');
   if (ctx === null) throw new Error('Could not draw a default fish.');
   paintFish(ctx, canvas.width, canvas.height, kind);
-  const image = await canvasToImage(canvas);
-  return { name, image, src: image.src };
+  const image = await canvasToImage(cropToOpaque(canvas) ?? canvas);
+  return { name, image, src: image.src, size };
 }
 
-export const defaultRoster: Array<{ kind: DefaultKind; name: string }> = [
-  { kind: 0, name: 'Goldie' },
-  { kind: 1, name: 'Nori' },
-  { kind: 2, name: 'Coral' },
+export const defaultRoster: Array<{ kind: DefaultKind; name: string; size: number }> = [
+  { kind: 0, name: 'Goldie', size: 0.5 },
+  { kind: 1, name: 'Nori', size: 0.26 },
+  { kind: 2, name: 'Coral', size: 0.72 },
 ];

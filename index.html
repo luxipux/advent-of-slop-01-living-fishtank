@@ -36,7 +36,20 @@
         <div class="toolbar">
           <button type="button" id="draw-btn" class="btn primary">Draw a fish</button>
           <button type="button" id="clear-tank-btn" class="btn">Clear tank</button>
+          <button type="button" id="xmas-btn" class="btn" aria-pressed="false">Christmas: off</button>
         </div>
+        <div id="fish-bubble" class="bubble" hidden>
+          <div class="bubble-head">
+            <strong id="bubble-name"></strong>
+            <span id="bubble-tag" class="tag"></span>
+          </div>
+          <p id="bubble-blurb" class="bubble-blurb"></p>
+          <div class="bubble-actions">
+            <button type="button" id="share-btn" class="btn small primary">Share</button>
+            <button type="button" id="bubble-close" class="btn small">Close</button>
+          </div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
       </div>
 
       <div id="draw-modal" class="modal" hidden>
@@ -44,7 +57,7 @@
           <div class="sheet-head">
             <div>
               <h2 id="draw-title">Draw a fish</h2>
-              <p class="hint">Draw it facing right, then add it to the tank.</p>
+              <p class="hint">Draw it facing right. Size and colours shape its personality.</p>
             </div>
             <button type="button" id="draw-cancel" class="btn">Cancel</button>
           </div>

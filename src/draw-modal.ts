@@ -1,16 +1,18 @@
-import { canvasHasInk, canvasToImage, cropToOpaque } from './crop';
+import { canvasHasInk, canvasToImage, cropToOpaque, fitWithin } from './crop';
 
 export type DrawnFish = {
   name: string;
   image: HTMLImageElement;
   src: string;
+  /** 0..1: the longest side of the drawing compared to the drawing canvas. */
+  size: number;
 };
 
 const COLOURS = [
   { name: 'Ink', value: '#1a1a1a' },
   { name: 'Cream', value: '#f6ecd6' },
   { name: 'Red', value: '#c41e3a' },
-  { name: 'Gold', value: '#e8a317' },
+  { name: 'Yellow', value: '#f2cc1f' },
   { name: 'Teal', value: '#1a9b8e' },
   { name: 'Blue', value: '#3d5a80' },
   { name: 'Coral', value: '#e76f51' },
@@ -262,11 +264,14 @@ export function setupDrawModal(onAdd: (fish: DrawnFish) => void): {
         setError('Draw a fish first — something to swim with.');
         return;
       }
-      const image = await canvasToImage(cropped);
+      const size = Math.min(1, Math.max(cropped.width, cropped.height) / canvas.width);
+      // Keep what is saved small: a fish is never shown larger than a few hundred pixels.
+      const image = await canvasToImage(fitWithin(cropped, 320));
       onAdd({
         name: nameInput.value.trim(),
         image,
         src: image.src,
+        size,
       });
       close();
     })();

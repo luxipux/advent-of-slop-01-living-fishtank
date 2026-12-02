@@ -64,3 +64,18 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
     image.src = src;
   });
 }
+
+/** Shrinks a canvas so its longest side is at most maxSide. Keeps transparency. Never enlarges. */
+export function fitWithin(source: HTMLCanvasElement, maxSide: number): HTMLCanvasElement {
+  const longest = Math.max(source.width, source.height);
+  if (longest <= maxSide) return source;
+  const k = maxSide / longest;
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, Math.round(source.width * k));
+  out.height = Math.max(1, Math.round(source.height * k));
+  const ctx = out.getContext('2d');
+  if (ctx === null) return source;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, out.width, out.height);
+  return out;
+}
