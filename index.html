@@ -32,11 +32,30 @@
           <h1>Living fishtank</h1>
           <p id="fish-count" data-count="0">0 fish</p>
         </header>
-        <p id="empty-hint" class="empty-hint" hidden>The tank is empty. Draw a fish to begin.</p>
+        <div id="empty-hint" class="empty-hint" hidden>
+          <p>The tank is empty.</p>
+          <div class="empty-actions">
+            <button type="button" id="empty-draw-btn" class="btn primary">Draw a fish</button>
+            <button type="button" id="empty-random-btn" class="btn">Add random fish</button>
+          </div>
+        </div>
         <div class="toolbar">
-          <button type="button" id="draw-btn" class="btn primary">Draw a fish</button>
-          <button type="button" id="clear-tank-btn" class="btn">Clear tank</button>
-          <button type="button" id="xmas-btn" class="btn" aria-pressed="false">Christmas: off</button>
+          <button type="button" id="draw-btn" class="btn primary" aria-label="Draw a fish">
+            <span class="btn-icon" aria-hidden="true">✏️</span>
+            <span class="btn-label">Draw a fish</span>
+          </button>
+          <button type="button" id="random-btn" class="btn" aria-label="Random fish. Long-press to add five." title="Long-press to add 5">
+            <span class="btn-icon" aria-hidden="true">🎲</span>
+            <span class="btn-label">Random fish</span>
+          </button>
+          <button type="button" id="clear-tank-btn" class="btn" aria-label="Clear tank">
+            <span class="btn-icon" aria-hidden="true">🗑️</span>
+            <span class="btn-label">Clear tank</span>
+          </button>
+          <button type="button" id="xmas-btn" class="btn" aria-pressed="false" aria-label="Christmas: off">
+            <span class="btn-icon" aria-hidden="true">🎄</span>
+            <span class="btn-label" id="xmas-label">Christmas: off</span>
+          </button>
         </div>
         <div id="fish-bubble" class="bubble" hidden>
           <div class="bubble-head">

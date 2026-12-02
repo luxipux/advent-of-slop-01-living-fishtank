@@ -2,6 +2,7 @@ import './style.css';
 import { loadImage } from './crop';
 import { setupDrawModal } from './draw-modal';
 import { defaultRoster, makeDefaultFish } from './fish-art';
+import { makeRandomFish, makeRandomSchool } from './random-fish';
 import { buildLink, clearHash, decodeFish, encodeFish, hashId, readSharedPayload } from './share';
 import { loadSeen, loadTank, loadXmas, saveSeen, saveTank, saveXmas } from './storage';
 import { Fishtank, type LivingFish } from './tank';
@@ -14,10 +15,14 @@ function need<T extends HTMLElement>(id: string, ctor: { new (): T }): T {
 
 const tankCanvas = need('tank', HTMLCanvasElement);
 const fishCount = need('fish-count', HTMLParagraphElement);
-const emptyHint = need('empty-hint', HTMLParagraphElement);
+const emptyHint = need('empty-hint', HTMLDivElement);
 const drawBtn = need('draw-btn', HTMLButtonElement);
+const randomBtn = need('random-btn', HTMLButtonElement);
 const clearBtn = need('clear-tank-btn', HTMLButtonElement);
 const xmasBtn = need('xmas-btn', HTMLButtonElement);
+const xmasLabel = need('xmas-label', HTMLSpanElement);
+const emptyDrawBtn = need('empty-draw-btn', HTMLButtonElement);
+const emptyRandomBtn = need('empty-random-btn', HTMLButtonElement);
 const bubble = need('fish-bubble', HTMLDivElement);
 const bubbleName = need('bubble-name', HTMLElement);
 const bubbleTag = need('bubble-tag', HTMLElement);
@@ -81,7 +86,55 @@ const drawModal = setupDrawModal((drawn) => {
   tank.select(fish);
 });
 
+const addRandom = async (count: number): Promise<void> => {
+  randomBtn.disabled = true;
+  emptyRandomBtn.disabled = true;
+  try {
+    if (count <= 1) {
+      const fish = tank.addFish(await makeRandomFish());
+      tank.select(fish);
+      return;
+    }
+    const school = await makeRandomSchool(count);
+    let last = null as ReturnType<typeof tank.addFish> | null;
+    for (const drawn of school) last = tank.addFish(drawn);
+    if (last !== null) tank.select(last);
+    toast(`${count} fish swam in!`);
+  } catch {
+    toast('Could not draw a random fish.');
+  } finally {
+    randomBtn.disabled = false;
+    emptyRandomBtn.disabled = false;
+  }
+};
+
 drawBtn.addEventListener('click', () => drawModal.open());
+emptyDrawBtn.addEventListener('click', () => drawModal.open());
+emptyRandomBtn.addEventListener('click', () => void addRandom(1));
+
+let longPress = false;
+let pressTimer = 0;
+const clearPress = (): void => window.clearTimeout(pressTimer);
+randomBtn.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 && event.pointerType === 'mouse') return;
+  longPress = false;
+  pressTimer = window.setTimeout(() => {
+    longPress = true;
+    void addRandom(5);
+  }, 550);
+});
+randomBtn.addEventListener('pointerup', clearPress);
+randomBtn.addEventListener('pointercancel', clearPress);
+randomBtn.addEventListener('pointerleave', clearPress);
+randomBtn.addEventListener('contextmenu', (event) => event.preventDefault());
+randomBtn.addEventListener('click', (event) => {
+  if (longPress) {
+    event.preventDefault();
+    longPress = false;
+    return;
+  }
+  void addRandom(1);
+});
 
 clearBtn.addEventListener('click', () => {
   if (tank.count === 0) return;
@@ -94,8 +147,10 @@ bubbleClose.addEventListener('click', () => tank.select(null));
 
 // Christmas: on by default in December, and the visitor's own choice wins after that.
 const paintXmasButton = (): void => {
+  const label = tank.christmas ? 'Christmas: on' : 'Christmas: off';
   xmasBtn.setAttribute('aria-pressed', String(tank.christmas));
-  xmasBtn.textContent = tank.christmas ? 'Christmas: on' : 'Christmas: off';
+  xmasBtn.setAttribute('aria-label', label);
+  xmasLabel.textContent = label;
 };
 tank.setChristmas(loadXmas() ?? new Date().getMonth() === 11, true);
 paintXmasButton();
@@ -225,6 +280,7 @@ Object.defineProperty(window, '__fishtank', {
       const fish = tank.getFish().find((item) => item.id === id);
       return fish === undefined ? null : linkFor(fish);
     },
+    addRandom,
   },
   configurable: true,
 });

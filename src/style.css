@@ -92,14 +92,36 @@ body {
   z-index: 2;
   transform: translate(-50%, -50%);
   margin: 0;
-  padding: 0.7rem 1rem;
-  max-width: 16rem;
+  padding: 0.95rem 1.1rem 1rem;
+  max-width: 18rem;
+  width: calc(100% - 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
   text-align: center;
   color: var(--cream);
-  background: rgba(7, 22, 28, 0.45);
+  background: rgba(7, 22, 28, 0.72);
   border: 1px solid var(--btn-border);
-  border-radius: 999px;
-  pointer-events: none;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+
+.empty-hint[hidden] {
+  display: none;
+}
+
+.empty-hint p {
+  margin: 0;
+  font-weight: 650;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
 }
 
 .toolbar {
@@ -142,6 +164,14 @@ body {
   background: var(--cream);
   color: var(--ink);
   border-color: transparent;
+}
+
+.btn-icon {
+  margin-right: 0.35rem;
+}
+
+.toolbar {
+  gap: 0.45rem;
 }
 
 .btn.tool {
@@ -326,12 +356,33 @@ body {
   }
 
   .toolbar {
-    width: calc(100% - 1.4rem);
+    width: calc(100% - 1.2rem);
     justify-content: stretch;
+    gap: 0.3rem;
+    padding: 0.3rem;
   }
 
   .toolbar .btn {
     flex: 1;
+    padding: 0.55rem 0.25rem;
+    min-width: 0;
+    font-size: 1.15rem;
+  }
+
+  .toolbar .btn-icon {
+    margin-right: 0;
+  }
+
+  .toolbar .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .sheet-head {
@@ -434,8 +485,9 @@ body {
 }
 
 @media (max-width: 520px) {
-  .toolbar .btn {
-    padding-inline: 0.5rem;
-    font-size: 0.86rem;
+  .empty-actions .btn {
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
   }
 }
